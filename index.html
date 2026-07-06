@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Ads Profit Tracker</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f9;padding:30px}
+.container{max-width:1400px;margin:auto}
+h1{text-align:center;color:#2563eb}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #ddd;padding:8px}
+th{background:#2563eb;color:#fff}
+input,select{width:100%;border:none;outline:none}
+button{margin-top:15px;padding:10px 18px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:20px}
+.card{background:#fff;padding:15px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Daily Ads Profit Tracker</h1>
+<table>
+<thead><tr>
+<th>Date</th><th>Platform</th><th>Ad Spend</th><th>Leads</th><th>Qualified</th><th>Closings</th><th>Revenue</th><th>Cashback</th><th>Other Exp.</th><th>Profit</th><th>CPL</th><th>CP Close</th><th>Notes</th>
+</tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+<button onclick="addRow()">Add Row</button>
+<div class="summary">
+<div class="card"><b>Total Spend:</b> <span id="sp">0</span></div>
+<div class="card"><b>Total Leads:</b> <span id="ld">0</span></div>
+<div class="card"><b>Total Profit:</b> <span id="pf">0</span></div>
+</div>
+</div>
+<script>
+const tb=document.getElementById('tbody');
+function addRow(){
+ let r=document.createElement('tr');
+ for(let i=0;i<13;i++){
+  let td=document.createElement('td');
+  if(i===0) td.innerHTML="<input type='date' onchange='calc()'>";
+  else if(i===1) td.innerHTML="<select onchange='calc()'><option>Meta</option><option>Google</option><option>Facebook</option></select>";
+  else if(i===9||i===10||i===11) td.innerHTML="<span>0</span>";
+  else if(i===12) td.innerHTML="<input type='text'>";
+  else td.innerHTML="<input type='number' min='0' oninput='calc()'>";
+  r.appendChild(td);
+ }
+ tb.appendChild(r);
+}
+for(let i=0;i<10;i++) addRow();
+function calc(){
+ let spend=0,leads=0,profit=0;
+ [...tb.rows].forEach(r=>{
+ const g=i=>Number(r.cells[i].querySelector('input')?.value)||0;
+ let s=g(2),l=g(3),rev=g(6),cb=g(7),ex=g(8),cl=g(5);
+ let p=rev-s-cb-ex;
+ r.cells[9].innerHTML=p.toFixed(2);
+ r.cells[10].innerHTML=l?(s/l).toFixed(2):0;
+ r.cells[11].innerHTML=cl?(s/cl).toFixed(2):0;
+ spend+=s;leads+=l;profit+=p;
+ });
+ sp.textContent=spend.toFixed(2);
+ ld.textContent=leads;
+ pf.textContent=profit.toFixed(2);
+}
+</script>
+</body></html>
