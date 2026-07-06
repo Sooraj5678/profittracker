@@ -1,68 +1,83 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daily Ads Profit Tracker</title>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ads Profit Tracker</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f9;padding:30px}
-.container{max-width:1400px;margin:auto}
-h1{text-align:center;color:#2563eb}
+body{font-family:Arial;background:#f5f7fb;margin:0;padding:24px}
+h1{color:#2563eb}.wrap{max-width:1500px;margin:auto}
 table{width:100%;border-collapse:collapse;background:#fff}
-th,td{border:1px solid #ddd;padding:8px}
-th{background:#2563eb;color:#fff}
-input,select{width:100%;border:none;outline:none}
-button{margin-top:15px;padding:10px 18px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer}
-.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:20px}
+th,td{border:1px solid #ddd;padding:6px}th{background:#2563eb;color:#fff}
+input,select{width:100%;border:0;padding:6px;background:transparent}
+button{padding:10px 16px;margin:10px 6px 20px 0;border:0;border-radius:6px;background:#2563eb;color:#fff;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:15px}
 .card{background:#fff;padding:15px;border-radius:8px}
-</style>
-</head>
-<body>
-<div class="container">
+</style></head><body><div class="wrap">
 <h1>Daily Ads Profit Tracker</h1>
-<table>
-<thead><tr>
-<th>Date</th><th>Platform</th><th>Ad Spend</th><th>Leads</th><th>Qualified</th><th>Closings</th><th>Revenue</th><th>Cashback</th><th>Other Exp.</th><th>Profit</th><th>CPL</th><th>CP Close</th><th>Notes</th>
-</tr></thead>
-<tbody id="tbody"></tbody>
-</table>
-<button onclick="addRow()">Add Row</button>
-<div class="summary">
-<div class="card"><b>Total Spend:</b> <span id="sp">0</span></div>
-<div class="card"><b>Total Leads:</b> <span id="ld">0</span></div>
-<div class="card"><b>Total Profit:</b> <span id="pf">0</span></div>
-</div>
-</div>
+<button onclick="addRow()">+ Add Row</button>
+<button onclick="clearData()">Clear All</button>
+<table><thead><tr>
+<th>Date</th><th>Platform</th><th>Spend</th><th>Leads</th><th>Qualified</th><th>Closing</th><th>Revenue</th><th>Cashback</th><th>Other Exp</th><th>Profit</th><th>CPL</th><th>CPClose</th><th>Notes</th>
+</tr></thead><tbody id="tb"></tbody></table>
+<div class="cards">
+<div class="card">Spend: ₹<span id="sp">0</span></div>
+<div class="card">Leads: <span id="ld">0</span></div>
+<div class="card">Closing: <span id="cl">0</span></div>
+<div class="card">Revenue: ₹<span id="rv">0</span></div>
+<div class="card">Profit: ₹<span id="pf">0</span></div>
+</div></div>
 <script>
-const tb=document.getElementById('tbody');
-function addRow(){
- let r=document.createElement('tr');
- for(let i=0;i<13;i++){
-  let td=document.createElement('td');
-  if(i===0) td.innerHTML="<input type='date' onchange='calc()'>";
-  else if(i===1) td.innerHTML="<select onchange='calc()'><option>Meta</option><option>Google</option><option>Facebook</option></select>";
-  else if(i===9||i===10||i===11) td.innerHTML="<span>0</span>";
-  else if(i===12) td.innerHTML="<input type='text'>";
-  else td.innerHTML="<input type='number' min='0' oninput='calc()'>";
-  r.appendChild(td);
- }
+const tb=document.getElementById("tb");
+function row(data={}){
+ let r=document.createElement("tr");
+ r.innerHTML=`
+<td><input type=date value="${data.d||''}" onchange="save()"></td>
+<td><select onchange="save()">
+<option ${data.p=='Meta'?'selected':''}>Meta</option>
+<option ${data.p=='Google'?'selected':''}>Google</option>
+<option ${data.p=='Facebook'?'selected':''}>Facebook</option>
+<option ${data.p=='Other'?'selected':''}>Other</option>
+</select></td>
+<td><input type=number value="${data.s||''}" oninput="save()"></td>
+<td><input type=number value="${data.l||''}" oninput="save()"></td>
+<td><input type=number value="${data.q||''}" oninput="save()"></td>
+<td><input type=number value="${data.c||''}" oninput="save()"></td>
+<td><input type=number value="${data.r||''}" oninput="save()"></td>
+<td><input type=number value="${data.cb||''}" oninput="save()"></td>
+<td><input type=number value="${data.e||''}" oninput="save()"></td>
+<td class=p>0</td><td class=cpl>0</td><td class=cpc>0</td>
+<td><input value="${data.n||''}" oninput="save()"></td>`;
  tb.appendChild(r);
 }
-for(let i=0;i<10;i++) addRow();
+function addRow(){row();save();}
 function calc(){
- let spend=0,leads=0,profit=0;
- [...tb.rows].forEach(r=>{
- const g=i=>Number(r.cells[i].querySelector('input')?.value)||0;
- let s=g(2),l=g(3),rev=g(6),cb=g(7),ex=g(8),cl=g(5);
- let p=rev-s-cb-ex;
- r.cells[9].innerHTML=p.toFixed(2);
- r.cells[10].innerHTML=l?(s/l).toFixed(2):0;
- r.cells[11].innerHTML=cl?(s/cl).toFixed(2):0;
- spend+=s;leads+=l;profit+=p;
- });
- sp.textContent=spend.toFixed(2);
- ld.textContent=leads;
- pf.textContent=profit.toFixed(2);
+let S=0,L=0,C=0,R=0,P=0;
+[...tb.rows].forEach(tr=>{
+ let inp=tr.querySelectorAll("input"),sel=tr.querySelector("select");
+ let s=+inp[1].value||0,l=+inp[2].value||0,c=+inp[4].value||0,r=+inp[5].value||0,cb=+inp[6].value||0,e=+inp[7].value||0;
+ let pr=r-s-cb-e;
+ tr.querySelector(".p").textContent=pr.toFixed(2);
+ tr.querySelector(".cpl").textContent=l?(s/l).toFixed(2):0;
+ tr.querySelector(".cpc").textContent=c?(s/c).toFixed(2):0;
+ S+=s;L+=l;C+=c;R+=r;P+=pr;
+});
+sp.textContent=S.toFixed(2);ld.textContent=L;cl.textContent=C;rv.textContent=R.toFixed(2);pf.textContent=P.toFixed(2);
 }
-</script>
-</body></html>
+function save(){
+calc();
+let arr=[...tb.rows].map(tr=>{
+ let i=tr.querySelectorAll("input"),s=tr.querySelector("select");
+ return {d:i[0].value,p:s.value,s:i[1].value,l:i[2].value,q:i[3].value,c:i[4].value,r:i[5].value,cb:i[6].value,e:i[7].value,n:i[8].value};
+});
+localStorage.setItem("adsTracker",JSON.stringify(arr));
+}
+function load(){
+let arr=JSON.parse(localStorage.getItem("adsTracker")||"[]");
+if(arr.length){arr.forEach(x=>row(x));}else{for(let i=0;i<10;i++)row();}
+calc();
+}
+function clearData(){
+if(confirm("Delete all saved data?")){
+localStorage.removeItem("adsTracker");
+location.reload();
+}}
+load();
+</script></body></html>
